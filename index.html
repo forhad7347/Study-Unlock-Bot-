@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Unlock Dashboard</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 15px; text-align: center; color: #333; }
+        .container { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        .header { background: linear-gradient(135deg, #6e8efb, #a777e3); color: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .balance-card { background: #fff1f1; border: 2px solid #ff7675; border-radius: 15px; padding: 15px; margin-bottom: 20px; }
+        .balance-amount { font-size: 28px; color: #d63031; font-weight: bold; }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn { background: #0984e3; color: white; padding: 15px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 14px; border: none; cursor: pointer; transition: 0.3s; }
+        .btn-red { background: #e17055; }
+        .btn:active { transform: scale(0.95); }
+        .footer { margin-top: 20px; font-size: 12px; color: #636e72; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Study Unlock 📚</h2>
+        <p id="user-name">লোড হচ্ছে...</p>
+    </div>
+
+    <div class="balance-card">
+        <p>আপনার রেফারেল পয়েন্ট</p>
+        <div class="balance-amount" id="ref-count">০</div>
+    </div>
+
+    <div class="btn-grid">
+        <button class="btn" onclick="showAlert('সাজেশন অপশন শীঘ্রই আসছে!')">📖 সাজেশন</button>
+        <button class="btn btn-red" onclick="showAlert('আপনার রেফারেল লিংক কপি করুন')">🔗 রেফার করুন</button>
+        <button class="btn" onclick="showAlert('লিডারবোর্ড আপডেট হচ্ছে')">🏆 লিডারবোর্ড</button>
+        <button class="btn btn-red" onclick="showAlert('হেল্পলাইনে যোগাযোগ করুন')">🎧 হেল্পলাইন</button>
+    </div>
+
+    <p class="footer">SSC 2026 Special Edition</p>
+</div>
+
+<script>
+    let tg = window.Telegram.WebApp;
+    tg.expand();
+    document.getElementById("user-name").innerText = tg.initDataUnsafe.user ? tg.initDataUnsafe.user.first_name : "ইউজার";
+    function showAlert(msg) { tg.showAlert(msg); }
+</script>
+
+</body>
+</html>
