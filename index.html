@@ -1,52 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study Unlock Dashboard</title>
+    <title>Study Unlock - Mini App</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 15px; text-align: center; color: #333; }
-        .container { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
-        .header { background: linear-gradient(135deg, #6e8efb, #a777e3); color: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
-        .balance-card { background: #fff1f1; border: 2px solid #ff7675; border-radius: 15px; padding: 15px; margin-bottom: 20px; }
-        .balance-amount { font-size: 28px; color: #d63031; font-weight: bold; }
-        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .btn { background: #0984e3; color: white; padding: 15px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 14px; border: none; cursor: pointer; transition: 0.3s; }
-        .btn-red { background: #e17055; }
-        .btn:active { transform: scale(0.95); }
-        .footer { margin-top: 20px; font-size: 12px; color: #636e72; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: white; text-align: center; margin: 0; padding: 20px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); margin-bottom: 20px; border: 1px solid #334155; }
+        .user-name { color: #38bdf8; font-size: 24px; font-weight: bold; }
+        .stats { display: flex; justify-content: space-around; margin-top: 15px; }
+        .stat-box { background: #334155; padding: 10px; border-radius: 10px; width: 40%; }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .main-btn { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h2>Study Unlock 📚</h2>
-        <p id="user-name">লোড হচ্ছে...</p>
-    </div>
-
-    <div class="balance-card">
-        <p>আপনার রেফারেল পয়েন্ট</p>
-        <div class="balance-amount" id="ref-count">০</div>
+    <div class="card">
+        <div class="user-name" id="user-name">লোড হচ্ছে...</div>
+        <p>SSC 2026 প্রস্তুতি মিশন</p>
+        <div class="stats">
+            <div class="stat-box">পয়েন্ট: <span id="user-points">০</span></div>
+            <div class="stat-box">রেফার: <span id="user-refers">০</span></div>
+        </div>
     </div>
 
     <div class="btn-grid">
-        <button class="btn" onclick="showAlert('সাজেশন অপশন শীঘ্রই আসছে!')">📖 সাজেশন</button>
-        <button class="btn btn-red" onclick="showAlert('আপনার রেফারেল লিংক কপি করুন')">🔗 রেফার করুন</button>
-        <button class="btn" onclick="showAlert('লিডারবোর্ড আপডেট হচ্ছে')">🏆 লিডারবোর্ড</button>
-        <button class="btn btn-red" onclick="showAlert('হেল্পলাইনে যোগাযোগ করুন')">🎧 হেল্পলাইন</button>
+        <button class="main-btn" onclick="openSugg()">📚 সাজেশন</button>
+        <button class="main-btn" onclick="copyReferLink()">🔗 রেফার করুন</button>
+        <button class="main-btn" onclick="openLeaderboard()">🏆 লিডারবোর্ড</button>
+        <button class="main-btn" onclick="tg.showAlert('হেল্পলাইন: @YourUsername')">📞 সহায়তা</button>
     </div>
 
-    <p class="footer">SSC 2026 Special Edition</p>
-</div>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        const user = tg.initDataUnsafe?.user;
+        document.getElementById('user-name').innerText = user ? user.first_name : "Student";
 
-<script>
-    let tg = window.Telegram.WebApp;
-    tg.expand();
-    document.getElementById("user-name").innerText = tg.initDataUnsafe.user ? tg.initDataUnsafe.user.first_name : "ইউজার";
-    function showAlert(msg) { tg.showAlert(msg); }
-</script>
+        // ফায়ারবেস কনফিগ
+        const firebaseConfig = {
+            apiKey: "AIzaSyBl_xMx7lK5BNrnVJaeGoxpyZqJE63IDmY",
+            authDomain: "study-unlock-239f2.firebaseapp.com",
+            projectId: "study-unlock-239f2",
+            storageBucket: "study-unlock-239f2.firebasestorage.app",
+            messagingSenderId: "535061541550",
+            appId: "1:535061541550:web:abe1186477526d4d5d333f",
+            databaseURL: "https://study-unlock-239f2-default-rtdb.firebaseio.com/"
+        };
 
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // সাজেশন বাটন কাজ করানোর জন্য
+        function openSugg() {
+            // এখানে পরে আপনার সাজেশনের লিঙ্ক দেব
+            tg.showAlert("আপনার জন্য সাজেশনগুলো লোড করা হচ্ছে...");
+        }
+
+        // লিডারবোর্ড বাটন কাজ করানোর জন্য
+        function openLeaderboard() {
+            tg.showAlert("বর্তমানে আপনি ১ নম্বর অবস্থানে আছেন!");
+        }
+
+        // রেফার লিঙ্ক কপি করা
+        function copyReferLink() {
+            const link = "https://t.me/Study_Unlock_Bot?start=" + user.id;
+            const el = document.createElement('textarea');
+            el.value = link;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            tg.showAlert("রেফার লিঙ্ক কপি হয়েছে: " + link);
+        }
+    </script>
 </body>
 </html>
